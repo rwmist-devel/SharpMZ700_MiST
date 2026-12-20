@@ -1,0 +1,154 @@
+# Sharp MZ-700 para MiST, SiDi, SiDi128 y Poseidon
+
+[English version](README.md)
+
+El Sharp MZ-700 de 1982, el modelo europeo, con 64 KB de RAM, el casete, los joysticks
+MZ-1X03 y el generador de caracteres PCG-700, para las placas de la familia MiST.
+
+Es el core para Calypso de Manuel Teira
+([teiram/calypso-ports](https://github.com/teiram/calypso-ports/tree/master/sharpmz700),
+versión 0.1).
+
+| | Poseidon | SiDi128 | MiST | SiDi |
+|---|---|---|---|---|
+| FPGA | EP4CGX150 | 10CL120 | EP3C25 | EP4CE22 |
+| Vídeo | VGA 6 bits | VGA 8 bits | VGA 6 bits | VGA 6 bits |
+| Audio | I2S | I2S | sigma-delta | sigma-delta |
+| HDMI | – | sí, con sonido | – | – |
+
+El vídeo es PAL, de 15 kHz, y pasa por el scandoubler (31 kHz) salvo que se desactive en la
+configuración del firmware.
+
+## HDMI (SiDi128)
+
+En la SiDi128 el core también saca vídeo y sonido por el conector HDMI (transmisor
+ITE IT6613). Imagen: siempre doblada: 568x624 puntos a 50 Hz, a los 35,45 MHz del core, con las scanlines del OSD.
+
+- El ARM de la placa configura el transmisor por I2C 1 o 2 s después de cargar el core.
+  El core espera en reset 2,5 s al encender (no tras el reset del OSD), para que su
+  primera pantalla se vea en la tele.
+- La salida HDMI tiene su propia cadena de vídeo (`rtl/hdmi_sidi128.sv`): siempre es de
+  31 kHz, sea cual sea la opción 15/31 kHz de la salida VGA, su reloj de píxel es una
+  salida fija de la PLL y la temporización del core sigue funcionando durante los
+  resets, así que la tele no pierde el sincronismo al hacer reset ni al cambiar el OSD.
+  La FPGA nunca resetea el transmisor, porque se perdería la configuración del ARM.
+
+## Estado
+
+Compila y cumple tiempos en las cuatro placas. Falta probarlo en las placas: se agradecen
+los informes.
+
+## Uso
+
+No hace falta ningún fichero de ROM. El ordenador arranca en su monitor, 1Z-013A. Los
+programas y lenguajes, también el BASIC, se cargan de cinta.
+
+### Cintas
+
+Elige un fichero MZF, M12 o MZT con *Load Tape* y escribe `L` y Enter en el monitor. Los
+programas cargan a la velocidad original, unos 1200 baudios, y la mayoría arrancan solos.
+El ordenador pone en marcha y para la cinta. Con *Rewind Tape* vuelve al principio. Con
+*Tape Audio* en On se oye el sonido de la cinta.
+
+El core de Calypso también puede tomar la cinta de la entrada de audio de la placa; estas
+placas no la tienen, así que la cinta siempre viene del fichero.
+
+## Teclado
+
+Las letras son mayúsculas sin Shift. Los símbolos están en el sitio de un teclado de EE. UU.
+
+| Tecla | MZ-700 |
+|---|---|
+| Enter | CR |
+| Esc | BREAK, con Shift para parar programas |
+| Tab, F6 | ALPHA |
+| Alt izquierda, F7 | GRAPH |
+| Retroceso, Supr | DEL, con Shift HOME |
+| Insert | INST, con Shift CLR |
+| Fin | Libra |
+| F1 a F5 | F1 a F5 |
+| Bloq Mayús | Invierte Shift |
+
+## OSD
+
+| Opción | Notas |
+|---|---|
+| Load Tape | el fichero de cinta (`.MZF`, `.M12`, `.MZT`) |
+| Rewind Tape | vuelve al principio del fichero |
+| Tape Audio | se oye el sonido de la cinta |
+| Scanlines | oscurece las líneas alternas de la imagen |
+| PCG-700 | conecta el generador de caracteres programable |
+| Joystick | MZ-1X03, o Cursor Keys (con el botón como Espacio) para los programas que no usan los joysticks |
+| Reset | reinicia el ordenador y rebobina la cinta |
+
+El LED se enciende mientras se carga un fichero o gira el motor del casete. `MZ700.info` (en
+`releases/`) es el fichero de información para el firmware.
+
+## Cambios respecto al core de Calypso
+
+- Salida HDMI en la SiDi128 (`rtl/hdmi_sidi128.sv`, ver arriba).
+- Top de placa (`rtl/sharpmz700_mist_top.sv`) para las cuatro placas, elegidas con una macro
+  en cada `.qsf`: reloj de 27 o 50 MHz, VGA de 6 u 8 bits, audio I2S o sigma-delta. El PLL da
+  35,45 MHz como en Calypso desde 50 MHz, y 35,44 MHz desde 27 MHz (MiST, SiDi).
+- Sin la opción *Tape Input*: estas placas no tienen entrada de audio.
+- `SDRAM_CLK` es el reloj de memoria invertido en el registro DDIO del pin; el controlador de
+  SDRAM (`rtl/sdram.sv`) toma el dato leído en el flanco de bajada y lo registra en el siguiente de subida, donde
+  el core de Calypso tomaba los pines (sin latencia añadida).
+  `sim/run.sh` lo prueba contra un modelo del chip (Icarus Verilog).
+
+## Compilar
+
+```
+git clone --recursive https://github.com/rwmist-devel/SharpMZ700_MiST.git
+```
+
+Cada placa tiene su proyecto en `boards/<placa>/` (`sharpmz700_<placa>.qpf`):
+
+- Poseidon, SiDi128, SiDi: Quartus Prime Lite 17.0.
+- MiST: Quartus II 13.1 (el último con Cyclone III).
+
+Los PLL (`pll.v` de cada placa: 35,45 MHz para el core, 70,91 MHz para la SDRAM) y los
+`.qsf` los genera `tools/mkboards.py`. Las restricciones de tiempos son comunes a todas las
+placas (`boards/sharpmz700.sdc`).
+
+GitHub Actions (`.github/workflows/build.yml`) compila las cuatro placas y guarda los `.rbf`
+como artefacto; una etiqueta `v*` crea además una release.
+
+## Créditos
+
+- **Manuel Teira (teiram)**: el core Sharp MZ-700.
+- **Daniel Wallner y otros**: el T80.
+- **mist-devel**: mist-modules y el firmware de MiST.
+
+## Agradecimientos
+
+- Al **[Retro-Wiki](https://www.retrowiki.es) FPGA-dev Team**.
+- A **Ron (RetroCripta)**, por sus ideas y por probar las versiones.
+
+## Ayuda de IA y recursos
+
+Partes de este port se han desarrollado con la ayuda de Claude (Anthropic): código,
+simulación y documentación. El acceso lo ha proporcionado
+[Advanced Computer Trading, S.L.](https://www.actsl.com), que ha autorizado su publicación.
+Las decisiones de diseño, la integración, las pruebas en hardware y la revisión final son
+del autor.
+
+## Licencia
+
+Este programa es software libre: puedes redistribuirlo y/o modificarlo bajo los términos de
+la Licencia Pública General GNU publicada por la Free Software Foundation, en su versión 3 o
+(a tu elección) cualquier versión posterior. Ver [LICENSE](LICENSE).
+
+Hace falta la versión 3 porque los ficheros de mist-modules son GPL v3 o posterior. El top del core
+de Calypso es GPL v2 o posterior; sus demás ficheros no llevan aviso (calypso-ports no
+tiene fichero LICENSE), y los de terceros mantienen sus propios avisos.
+Las ROM del MZ-700, en `rom/`, pertenecen a sus dueños.
+
+## Exención de responsabilidad
+
+Este proyecto se ofrece "tal cual", sin garantía de ningún tipo. Los autores no serán
+responsables de ningún daño derivado de su uso; úsalo bajo tu propia responsabilidad.
+
+---
+
+Port de Shaeon (Carlos Palmero).
