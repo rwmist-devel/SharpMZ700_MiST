@@ -3,11 +3,11 @@
 [Versión en español](README_es.md)
 
 The Sharp MZ-700 of 1982, the European model, with 64 KB of RAM, the tape recorder, the
-MZ-1X03 joysticks and the PCG-700 character generator, for the boards of the MiST family.
+MZ-1X03 joysticks, the PCG-700 character generator and the Quick Disk, for the boards of the MiST family.
 
 It is the Calypso core by Manuel Teira
 ([teiram/calypso-ports](https://github.com/teiram/calypso-ports/tree/master/sharpmz700),
-version 0.1).
+version 0.2), with the Quick Disk.
 
 | | Poseidon | SiDi128 | MiST | SiDi |
 |---|---|---|---|---|
@@ -53,6 +53,34 @@ start. With *Tape Audio* in On, the sound of the tape is heard.
 The Calypso core can also take the tape from the audio input of the board; these boards
 have none, so the tape always comes from the file.
 
+### Quick Disk
+
+The MZ-1F11 drive with its interface, the MZ-1E14. Turn it on with *Quick Disk*, which
+restarts the computer, and choose a QD file with *Mount Quick Disk*. The first program of
+the disk starts by itself. Without a disk, or keeping M pressed after the reset, the
+monitor of the interface appears, 9Z-503M: `QD` lists the disk and `QL` and the name loads a
+program. It has the commands of the tape too.
+
+A disk has up to 64 KB and is read at the original speed, 8 seconds at most. These are in
+`releases/`:
+
+- `BASIC.QD`: BASIC MZ-5Z008, the one for the Quick Disk, with room for programs:
+  `SAVE "NAME"`, `LOAD "NAME"` and `DIR`. At the start BASIC runs the program `AUTO RUN`,
+  which here defines the function keys and shows some help. Without an `AUTO RUN`, BASIC
+  starts with `File not found error`, which is normal.
+- `GAMES.QD`: a menu with some games.
+- `TOOLS.QD`: the utilities of Sharp: `DELETE` removes files, `QDCOPY` formats and copies
+  disks and `TRANS` converts files.
+- `EMPTY.QD`: a disk with no programs.
+
+BASIC cannot delete or replace files on a Quick Disk; `DELETE` does it. Start it from
+`TOOLS.QD`, mount the disk with the files with *Mount Quick Disk* and press Space. In the
+list, Y marks a file to delete and N keeps it. F1 loads the files to keep, and F1 again,
+when it asks for the destination disk, writes the disk without the marked ones.
+
+`quickdisk/mkqd.py` makes disks from MZF files, with a menu if wanted, extracts them, and
+converts the QDF files of the emulators.
+
 ## Keyboard
 
 The letters are capitals without Shift. The symbols are in the places of a US keyboard.
@@ -76,6 +104,8 @@ The letters are capitals without Shift. The symbols are in the places of a US ke
 | Load Tape | the tape file (`.MZF`, `.M12`, `.MZT`) |
 | Rewind Tape | back to the start of the file |
 | Tape Audio | plays the sound of the tape |
+| Quick Disk | connects the interface and the drive (restarts the computer) |
+| Mount Quick Disk | the disk (`.QD`) |
 | Scanlines | darkens alternate lines of the picture |
 | PCG-700 | connects the programmable character generator |
 | Joystick | MZ-1X03, or Cursor Keys (with the button as Space) for the programs that do not use the joysticks |

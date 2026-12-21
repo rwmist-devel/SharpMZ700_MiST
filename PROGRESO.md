@@ -24,3 +24,11 @@ sharpmz700 v0.1; submódulos T80@f7f776b (teiram), mist-modules@d239442.
 
 ## Pendiente
 - Pruebas en placa.
+
+## 21/12/2026: Quick Disk (versión 0.2 de Calypso, commits 824ecd9 y 6422a69)
+- Traído: unidad MZ-1F11 e interfaz MZ-1E14 (rtl/quickdisk.sv de common/quickdisk, ROM
+  rom/mz1e14.hex), opción OA y S0 "Mount Quick Disk" (imagen QD por user_io), reset al
+  conectar la interfaz. Discos BASIC/GAMES/TOOLS/EMPTY.QD en releases/, quickdisk/mkqd.py y
+  autorun.py.
+- No traído: el SDRAM_CLK 2 ns adelantado de Calypso (aquí SDRAM_CLK invertido + captura en
+  bajada, como antes).

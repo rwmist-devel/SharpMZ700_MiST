@@ -3,11 +3,11 @@
 [English version](README.md)
 
 El Sharp MZ-700 de 1982, el modelo europeo, con 64 KB de RAM, el casete, los joysticks
-MZ-1X03 y el generador de caracteres PCG-700, para las placas de la familia MiST.
+MZ-1X03, el generador de caracteres PCG-700 y el Quick Disk, para las placas de la familia MiST.
 
 Es el core para Calypso de Manuel Teira
 ([teiram/calypso-ports](https://github.com/teiram/calypso-ports/tree/master/sharpmz700),
-versión 0.1).
+versión 0.2), con el Quick Disk.
 
 | | Poseidon | SiDi128 | MiST | SiDi |
 |---|---|---|---|---|
@@ -53,6 +53,34 @@ El ordenador pone en marcha y para la cinta. Con *Rewind Tape* vuelve al princip
 El core de Calypso también puede tomar la cinta de la entrada de audio de la placa; estas
 placas no la tienen, así que la cinta siempre viene del fichero.
 
+### Quick Disk
+
+La unidad MZ-1F11 con su interfaz, la MZ-1E14. Se conecta con *Quick Disk*, que reinicia el
+ordenador, y el disco (un fichero QD) se elige con *Mount Quick Disk*. El primer programa
+del disco arranca solo. Sin disco, o manteniendo pulsada la M tras el reset, sale el
+monitor de la interfaz, 9Z-503M: `QD` lista el disco y `QL` con el nombre carga un programa.
+También tiene los comandos de la cinta.
+
+Un disco tiene hasta 64 KB y se lee a la velocidad original, 8 segundos como mucho. En
+`releases/` están:
+
+- `BASIC.QD`: BASIC MZ-5Z008, el del Quick Disk, con sitio para programas:
+  `SAVE "NOMBRE"`, `LOAD "NOMBRE"` y `DIR`. Al arrancar, BASIC ejecuta el programa
+  `AUTO RUN`, que aquí define las teclas de función y muestra una ayuda. Sin `AUTO RUN`,
+  BASIC arranca con `File not found error`, y es normal.
+- `GAMES.QD`: un menú con algunos juegos.
+- `TOOLS.QD`: las utilidades de Sharp: `DELETE` borra ficheros, `QDCOPY` formatea y copia
+  discos y `TRANS` convierte ficheros.
+- `EMPTY.QD`: un disco sin programas.
+
+BASIC no puede borrar ni sustituir ficheros en un Quick Disk; lo hace `DELETE`. Se arranca
+desde `TOOLS.QD`, se monta el disco con los ficheros con *Mount Quick Disk* y se pulsa
+Espacio. En la lista, Y marca un fichero para borrar y N lo deja. F1 carga los ficheros que
+se quedan y, al pedir el disco de destino, otra vez F1 escribe el disco sin los marcados.
+
+`quickdisk/mkqd.py` crea discos a partir de ficheros MZF, con menú si se quiere, extrae
+ficheros y convierte los QDF de los emuladores.
+
 ## Teclado
 
 Las letras son mayúsculas sin Shift. Los símbolos están en el sitio de un teclado de EE. UU.
@@ -76,6 +104,8 @@ Las letras son mayúsculas sin Shift. Los símbolos están en el sitio de un tec
 | Load Tape | el fichero de cinta (`.MZF`, `.M12`, `.MZT`) |
 | Rewind Tape | vuelve al principio del fichero |
 | Tape Audio | se oye el sonido de la cinta |
+| Quick Disk | conecta la interfaz y la unidad (reinicia el ordenador) |
+| Mount Quick Disk | el disco (`.QD`) |
 | Scanlines | oscurece las líneas alternas de la imagen |
 | PCG-700 | conecta el generador de caracteres programable |
 | Joystick | MZ-1X03, o Cursor Keys (con el botón como Espacio) para los programas que no usan los joysticks |
