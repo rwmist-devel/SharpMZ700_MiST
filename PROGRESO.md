@@ -32,3 +32,22 @@ sharpmz700 v0.1; submódulos T80@f7f776b (teiram), mist-modules@d239442.
   autorun.py.
 - No traído: el SDRAM_CLK 2 ns adelantado de Calypso (aquí SDRAM_CLK invertido + captura en
   bajada, como antes).
+
+## 22/12/2026: MZ-1500 y MZ-700 japonés (versión 0.3 de Calypso, commits a1ce13c y e02f3a4)
+- Traído tal cual: machine, keyboard, tape, video, sn76489 (nuevo) y z80pio (nuevo), ROM
+  cgrom_j, monitor_j y mz1500, mkqd.py, BASIC1500.QD y GAMES/TOOLS.QD nuevos. Rutas de
+  $readmemh con ../../. Opción OBC "Model" (status[12:11]), que reinicia.
+- VGA: mist_video a clk_sdram (70,9 MHz), ce_divider 7 en PAL y 4 en NTSC, como Calypso.
+- HDMI (SiDi128): sigue a clk_sys (35,45 MHz), ce_divider 3 en PAL (igual que antes) y 4 en
+  NTSC: una muestra por punto. Simulado (video.sv + mist_video con VIDEO_CLEANER): PAL 1136 x
+  624, DE 640 x 400; NTSC 1129 x 524, DE 800 x 400, líneas todas iguales. En NTSC el punto
+  mide 2 o 3 ciclos, alternos. Al cambiar entre PAL y NTSC la tele resincroniza una vez.
+  Verilator reinicia los "integer pos = 0" de s_fix (video_cleaner.v): para simular hay que
+  sacarlos fuera del always; en Quartus es correcto.
+- Audio en estéreo (dos SN76489): I2S y dos dac sigma-delta en MiST/SiDi.
+- sharpmz700.sdc: get_collection_size en vez de llength (el if del HDMI se cumplía siempre).
+- M9K: 65 de 66 en MiST y SiDi. No cabe casi nada más de memoria en esas dos.
+- MiST 8.440 LE, setup 3,04 / hold 0,13; SiDi 8.365, 2,44 / 0,14; SiDi128 9.674, 1,99 / 0,13;
+  Poseidon 8.486, 2,40 / 0,12. RBF 20261222.
+- Simulado con el banco de teiram: los tres modelos arrancan; MZ-1500 con BASIC1500.QD:
+  PRINT 6*7 = 42.

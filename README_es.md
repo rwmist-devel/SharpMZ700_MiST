@@ -2,12 +2,13 @@
 
 [English version](README.md)
 
-El Sharp MZ-700 de 1982, el modelo europeo, con 64 KB de RAM, el casete, los joysticks
-MZ-1X03, el generador de caracteres PCG-700 y el Quick Disk, para las placas de la familia MiST.
+El Sharp MZ-700 de 1982, europeo y japonés, y el MZ-1500 de 1984, con 64 KB de RAM, el
+casete, el Quick Disk, los joysticks MZ-1X03 y el generador de caracteres PCG-700, para las
+placas de la familia MiST.
 
 Es el core para Calypso de Manuel Teira
 ([teiram/calypso-ports](https://github.com/teiram/calypso-ports/tree/master/sharpmz700),
-versión 0.2), con el Quick Disk.
+versión 0.3).
 
 | | Poseidon | SiDi128 | MiST | SiDi |
 |---|---|---|---|---|
@@ -16,13 +17,16 @@ versión 0.2), con el Quick Disk.
 | Audio | I2S | I2S | sigma-delta | sigma-delta |
 | HDMI | – | sí, con sonido | – | – |
 
-El vídeo es PAL, de 15 kHz, y pasa por el scandoubler (31 kHz) salvo que se desactive en la
+El vídeo es de 15 kHz, PAL a 50 Hz en el modelo europeo y NTSC a 60 Hz en los japoneses, y
+pasa por el scandoubler (31 kHz) salvo que se desactive en la
 configuración del firmware.
 
 ## HDMI (SiDi128)
 
 En la SiDi128 el core también saca vídeo y sonido por el conector HDMI (transmisor
-ITE IT6613). Imagen: siempre doblada: 568x624 puntos a 50 Hz, a los 35,45 MHz del core, con las scanlines del OSD.
+ITE IT6613). La imagen va siempre doblada, con las scanlines del OSD, y su reloj de píxel es
+siempre el de 35,45 MHz del core: 1136 ciclos por 624 líneas a 50 Hz en el modelo europeo, y
+1129 por 524 a 60 Hz en los japoneses, donde un punto ocupa 2 o 3 ciclos, alternándose.
 
 - El ARM de la placa configura el transmisor por I2C 1 o 2 s después de cargar el core.
   El core espera en reset 2,5 s al encender (no tras el reset del OSD), para que su
@@ -31,17 +35,37 @@ ITE IT6613). Imagen: siempre doblada: 568x624 puntos a 50 Hz, a los 35,45 MHz de
   31 kHz, sea cual sea la opción 15/31 kHz de la salida VGA, su reloj de píxel es una
   salida fija de la PLL y la temporización del core sigue funcionando durante los
   resets, así que la tele no pierde el sincronismo al hacer reset ni al cambiar el OSD.
+  Solo *Model* la hace sincronizar de nuevo, una vez, al pasar de 50 a 60 Hz o al revés.
   La FPGA nunca resetea el transmisor, porque se perdería la configuración del ARM.
 
 ## Estado
 
-Compila y cumple tiempos en las cuatro placas. Falta probarlo en las placas: se agradecen
-los informes.
+Compila y cumple tiempos en las cuatro placas (MiST con Quartus 13.1, las demás con 17.0):
+
+| | MiST | SiDi | SiDi128 | Poseidon |
+|---|---|---|---|---|
+| Elementos lógicos | 8.440 (34 %) | 8.365 (37 %) | 9.674 (8 %) | 8.486 (6 %) |
+| Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
+| Peor setup / hold | 3,04 / 0,13 ns | 2,44 / 0,14 ns | 1,99 / 0,13 ns | 2,40 / 0,12 ns |
+
+En simulación arrancan los tres modelos, y el MZ-1500 carga su BASIC del Quick Disk y lo
+ejecuta. Falta probarlo en las placas: se agradecen los informes.
 
 ## Uso
 
-No hace falta ningún fichero de ROM. El ordenador arranca en su monitor, 1Z-013A. Los
-programas y lenguajes, también el BASIC, se cargan de cinta.
+No hace falta ningún fichero de ROM. El ordenador se elige con *Model*, que lo reinicia:
+
+- **MZ-700**: el modelo europeo. Arranca en su monitor, 1Z-013A. Los programas y lenguajes,
+  también el BASIC, se cargan de cinta o del Quick Disk.
+- **MZ-700 Japan**: el monitor 1Z-009B, los caracteres y el teclado japoneses y una imagen de
+  60 Hz, para los programas japoneses.
+- **MZ-1500**: su sucesor, vendido en Japón. Añade 1024 caracteres de 8 colores, una paleta,
+  dos chips de sonido en estéreo y el Quick Disk dentro. Ejecuta la mayoría de los programas
+  del MZ-700.
+
+El MZ-1500 arranca el Quick Disk. Sin disco muestra un menú: Q para el Quick Disk, C para la
+cinta y M para el monitor (F, la disquetera, no está en el core). Su BASIC es otra versión,
+MZ-5Z001, en `BASIC1500.QD`.
 
 ### Cintas
 
@@ -56,7 +80,7 @@ placas no la tienen, así que la cinta siempre viene del fichero.
 ### Quick Disk
 
 La unidad MZ-1F11 con su interfaz, la MZ-1E14. Se conecta con *Quick Disk*, que reinicia el
-ordenador, y el disco (un fichero QD) se elige con *Mount Quick Disk*. El primer programa
+ordenador (el MZ-1500 la lleva siempre), y el disco (un fichero QD) se elige con *Mount Quick Disk*. El primer programa
 del disco arranca solo. Sin disco, o manteniendo pulsada la M tras el reset, sale el
 monitor de la interfaz, 9Z-503M: `QD` lista el disco y `QL` con el nombre carga un programa.
 También tiene los comandos de la cinta.
@@ -68,6 +92,8 @@ Un disco tiene hasta 64 KB y se lee a la velocidad original, 8 segundos como muc
   `SAVE "NOMBRE"`, `LOAD "NOMBRE"` y `DIR`. Al arrancar, BASIC ejecuta el programa
   `AUTO RUN`, que aquí define las teclas de función y muestra una ayuda. Sin `AUTO RUN`,
   BASIC arranca con `File not found error`, y es normal.
+- `BASIC1500.QD`: BASIC MZ-5Z001, el del MZ-1500, con los comandos para sus caracteres, la
+  paleta y los chips de sonido.
 - `GAMES.QD`: un menú con algunos juegos.
 - `TOOLS.QD`: las utilidades de Sharp: `DELETE` borra ficheros, `QDCOPY` formatea y copia
   discos y `TRANS` convierte ficheros.
@@ -97,6 +123,20 @@ Las letras son mayúsculas sin Shift. Los símbolos están en el sitio de un tec
 | F1 a F5 | F1 a F5 |
 | Bloq Mayús | Invierte Shift |
 
+Los modelos japoneses tienen algunas diferencias:
+
+| Tecla | MZ-700 Japan, MZ-1500 |
+|---|---|
+| Tab, F6 | Letras |
+| Alt izquierda, F7 | Katakana |
+| F8 | Gráficos |
+| Barra invertida | Yen |
+| ~ | Flecha abajo |
+
+En ellos los programas europeos, también `BASIC.QD`, muestran katakana en lugar de las
+minúsculas y tienen algunos símbolos en otras teclas: en el MZ-1500 hay que usar
+`BASIC1500.QD`.
+
 ## OSD
 
 | Opción | Notas |
@@ -104,10 +144,11 @@ Las letras son mayúsculas sin Shift. Los símbolos están en el sitio de un tec
 | Load Tape | el fichero de cinta (`.MZF`, `.M12`, `.MZT`) |
 | Rewind Tape | vuelve al principio del fichero |
 | Tape Audio | se oye el sonido de la cinta |
+| Model | MZ-700, MZ-700 Japan o MZ-1500 (reinicia el ordenador) |
 | Quick Disk | conecta la interfaz y la unidad (reinicia el ordenador) |
 | Mount Quick Disk | el disco (`.QD`) |
 | Scanlines | oscurece las líneas alternas de la imagen |
-| PCG-700 | conecta el generador de caracteres programable |
+| PCG-700 | conecta el generador de caracteres programable (solo en los MZ-700) |
 | Joystick | MZ-1X03, o Cursor Keys (con el botón como Espacio) para los programas que no usan los joysticks |
 | Reset | reinicia el ordenador y rebobina la cinta |
 
@@ -172,7 +213,7 @@ la Licencia Pública General GNU publicada por la Free Software Foundation, en s
 Hace falta la versión 3 porque los ficheros de mist-modules son GPL v3 o posterior. El top del core
 de Calypso es GPL v2 o posterior; sus demás ficheros no llevan aviso (calypso-ports no
 tiene fichero LICENSE), y los de terceros mantienen sus propios avisos.
-Las ROM del MZ-700, en `rom/`, pertenecen a sus dueños.
+Las ROM de los ordenadores, en `rom/`, pertenecen a sus dueños.
 
 ## Exención de responsabilidad
 

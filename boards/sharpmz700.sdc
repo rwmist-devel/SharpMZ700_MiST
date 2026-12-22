@@ -4,10 +4,10 @@
 
 set pll_base pll|altpll_component|auto_generated|pll1
 
-if {[llength [get_ports -nowarn {CLOCK_27}]]} {
+if {[get_collection_size [get_ports -nowarn {CLOCK_27}]] > 0} {
 	create_clock -name {CLOCK_27} -period 37.037 [get_ports {CLOCK_27}]
 }
-if {[llength [get_ports -nowarn {CLOCK_50}]]} {
+if {[get_collection_size [get_ports -nowarn {CLOCK_50}]] > 0} {
 	create_clock -name {CLOCK_50} -period 20.000 [get_ports {CLOCK_50}]
 }
 create_clock -name {SPI_SCK} -period 41.666 -waveform { 20.8 41.666 } [get_ports {SPI_SCK}]
@@ -48,7 +48,7 @@ set clk_hdmi $clk_sys
 # DDIO register of the pin: the data leaves on the rising edge of clk_hdmi and
 # the IT6613 takes it on the rising edge of HDMI_PCLK, half a cycle later
 # (setup and hold about 1 ns; 1.5 ns of margin each way).
-if {[llength [get_ports -nowarn {HDMI_PCLK}]]} {
+if {[get_collection_size [get_ports -nowarn {HDMI_PCLK}]] > 0} {
 	create_generated_clock -name hdmi_pclk -source [get_pins $clk_hdmi] -invert [get_ports {HDMI_PCLK}]
 	set_clock_groups -asynchronous -group [get_clocks {SPI_SCK}] -group [get_clocks [list $clk_hdmi hdmi_pclk]]
 	set_output_delay -clock hdmi_pclk -max  1.5 [get_ports {HDMI_R[*] HDMI_G[*] HDMI_B[*] HDMI_HS HDMI_VS HDMI_DE}]

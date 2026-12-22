@@ -135,6 +135,8 @@ localparam CONF_STR = {
     "T1,Rewind Tape;",
     "O4,Tape Audio,Off,On;",
     `SEP
+    "OBC,Model,MZ-700,MZ-700 Japan,MZ-1500;",
+    `SEP
     "OA,Quick Disk,Off,On;",
     "S0U,QD,Mount Quick Disk;",
     `SEP
@@ -285,19 +287,23 @@ hdmi_wait #(32'd88_636_363) hdmi_wait(  // 2.5 s at 35.45 MHz
 wire hdmi_busy = 1'b0;
 `endif
 
-// The computer starts again when the interface of the Quick Disk is connected
-reg qd_on = 1'b0;
-reg [7:0] qd_change = 8'd0;
+// The computer starts again with another model or when the interface of the Quick Disk is connected
+reg [2:0] config_now = 3'd0;
+reg [7:0] config_change = 8'd0;
+wire [2:0] config_osd = {&status[12:11] ? 2'd0 : status[12:11], status[10]};
+wire [1:0] model = config_now[2:1];
+wire qd_on = config_now[0];
+wire ntsc = |model;
 
 always @(posedge clk_sys) begin
-    qd_on <= status[10];
-    if (qd_on != status[10])
-        qd_change <= 8'hff;
-    else if (|qd_change)
-        qd_change <= qd_change - 8'd1;
+    config_now <= config_osd;
+    if (config_now != config_osd)
+        config_change <= 8'hff;
+    else if (|config_change)
+        config_change <= config_change - 8'd1;
 end
 
-wire reset = status[0] | buttons[1] | ~pll_locked | hdmi_busy | |qd_change;
+wire reset = status[0] | buttons[1] | ~pll_locked | hdmi_busy | |config_change;
 
 /////////////////  MEMORY  ////////////////////////
 
@@ -443,6 +449,7 @@ wire [7:0] kb_keys;
 keyboard keyboard(
     .clk(clk_sys),
     .reset(~pll_locked),
+    .japan(ntsc),
 
     .key_strobe(key_strobe),
     .key_pressed(key_pressed),
@@ -460,6 +467,8 @@ wire [7:0] joy_keys = ~status[9] ? 8'd0 :
                       kb_row == 4'd6 ? {3'd0, |pads[5:4], 4'd0} : 8'd0;
 
 wire sound;
+wire [13:0] psg_l;
+wire [13:0] psg_r;
 wire hsync;
 wire vsync;
 wire hblank;
@@ -472,6 +481,7 @@ machine machine(
     .clk(clk_sys),
     .reset(reset),
     .pause(tape_load),
+    .model(model),
 
     .mem_rd(mem_rd),
     .mem_wr(mem_wr),
@@ -505,6 +515,8 @@ machine machine(
     .sd_buff_din(sd_buff_din),
     .sd_buff_wr(sd_buff_wr),
     .sound(sound),
+    .psg_l(psg_l),
+    .psg_r(psg_r),
 
     .hs(hsync),
     .vs(vsync),
@@ -517,6 +529,7 @@ machine machine(
 
 ///////////////////   VIDEO   ///////////////////
 
+// At twice the clock, for the dots of 5 clocks of the NTSC models: two samples of each dot, one in PAL
 mist_video #(
     .COLOR_DEPTH(1),
     .SD_HCNT_WIDTH(10),
@@ -525,7 +538,7 @@ mist_video #(
     .OUT_COLOR_DEPTH(VGA_BITS),
     .BIG_OSD(BIG_OSD))
 mist_video(
-    .clk_sys(clk_sys),
+    .clk_sys(clk_sdram),
     .SPI_SCK(SPI_SCK),
     .SPI_SS3(SPI_SS3),
     .SPI_DI(SPI_DI),
@@ -544,14 +557,16 @@ mist_video(
     .VGA_VS(VGA_VS),
     .VGA_HS(VGA_HS),
 
-    .ce_divider(3'd0),
+    .ce_divider(ntsc ? 3'd4 : 3'd7),
     .scandoubler_disable(scandoubler_disable),
     .no_csync(no_csync),
     .scanlines(status[6:5]),
     .ypbpr(ypbpr)
 );
 
-// HDMI: always scandoubled (568 x 624 dots, 50 Hz) at clk_sys, whatever the 15/31 kHz option of the VGA output is
+// HDMI: always scandoubled at clk_sys, whatever the 15/31 kHz option of the VGA output is.
+// PAL: 1136 clocks x 624 lines, 50 Hz, a dot is 2 clocks. NTSC (Japanese models): 1129 x 524,
+// 60 Hz, a dot is 2 or 3 clocks. One sample of each dot in both
 `ifdef USE_HDMI
 hdmi_sidi128 #(
     .COLOR_DEPTH(1),
@@ -576,7 +591,7 @@ hdmi(
     .SPI_SS3(SPI_SS3),
     .SPI_DI(SPI_DI),
     .scanlines(status[6:5]),
-    .ce_divider(3'd0),
+    .ce_divider(ntsc ? 3'd4 : 3'd3),
     .scandoubler_disable(1'b0),
     .R(red),
     .G(green),
@@ -610,7 +625,9 @@ hdmi(
 ///////////////////   AUDIO   ///////////////////
 
 wire tape_sound = status[4] & motor & (tape_out ^ (tape_playing & tape_data));
-wire [15:0] audio = {2'b00, sound, 13'd0} + {3'b000, tape_sound, 12'd0};
+wire [15:0] beeper = {2'b00, sound & ~model[1], sound & model[1], 12'd0} + {3'b000, tape_sound, 12'd0};
+wire [15:0] audio_l = beeper + {2'b00, psg_l};
+wire [15:0] audio_r = beeper + {2'b00, psg_r};
 
 `ifdef I2S_AUDIO
 
@@ -623,8 +640,8 @@ i2s i2s(
     .lrclk(I2S_LRCK),
     .sdata(I2S_DATA),
 
-    .left_chan(audio),
-    .right_chan(audio)
+    .left_chan(audio_l),
+    .right_chan(audio_r)
 );
 `endif
 
@@ -632,10 +649,15 @@ i2s i2s(
 dac #(.C_bits(16)) dac_l(
     .clk_i(clk_sys),
     .res_n_i(1'b1),
-    .dac_i({~audio[15], audio[14:0]}),
+    .dac_i({~audio_l[15], audio_l[14:0]}),
     .dac_o(AUDIO_L)
 );
-assign AUDIO_R = AUDIO_L;
+dac #(.C_bits(16)) dac_r(
+    .clk_i(clk_sys),
+    .res_n_i(1'b1),
+    .dac_i({~audio_r[15], audio_r[14:0]}),
+    .dac_o(AUDIO_R)
+);
 `endif
 
 endmodule
