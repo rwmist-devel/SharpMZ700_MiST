@@ -51,3 +51,17 @@ sharpmz700 v0.1; submódulos T80@f7f776b (teiram), mist-modules@d239442.
   Poseidon 8.486, 2,40 / 0,12. RBF 20261222.
 - Simulado con el banco de teiram: los tres modelos arrancan; MZ-1500 con BASIC1500.QD:
   PRINT 6*7 = 42.
+
+## 25/12/2026: disqueteras (versión 0.4 de Calypso, commits c6ef215, 6e12024 y 49cb0d8)
+- Traído tal cual: machine.sv, sd_mux.sv, rom/mz1e05.hex y common/floppy/floppy.sv; OSD S1/S2
+  (DSK, D88, D77) y OD Floppy Speed. Las ROM de las dos interfaces de disco van en lógica
+  (romstyle), porque no quedan M9K.
+- Simulado con el banco de teiram: la orden F del monitor lee el disquete (47 bloques de CPM.DSK del
+  MZ-800, que en el MZ-700 se queda en la carga) y BASIC.QD sigue funcionando (PRINT 6*7 = 42).
+- Compilación (25/12, Quartus 17.0.2; MiST con 13.1.4):
+
+| | MiST | SiDi | SiDi128 | Poseidon |
+|---|---|---|---|---|
+| Elementos lógicos | 12.241 (50 %) | 12.137 (54 %) | 13.399 (11 %) | 12.245 (8 %) |
+| Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
+| Peor setup / hold | 2,25 / 0,13 ns | 2,58 / 0,14 ns | 1,80 / 0,13 ns | 2,19 / 0,07 ns |

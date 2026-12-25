@@ -3,12 +3,12 @@
 [Versión en español](README_es.md)
 
 The Sharp MZ-700 of 1982, European and Japanese, and the MZ-1500 of 1984, with 64 KB of RAM,
-the tape recorder, the Quick Disk, the MZ-1X03 joysticks and the PCG-700 character generator,
+the tape recorder, the Quick Disk, two floppy drives, the MZ-1X03 joysticks and the PCG-700 character generator,
 for the boards of the MiST family.
 
 It is the Calypso core by Manuel Teira
 ([teiram/calypso-ports](https://github.com/teiram/calypso-ports/tree/master/sharpmz700),
-version 0.3).
+version 0.4).
 
 | | Poseidon | SiDi128 | MiST | SiDi |
 |---|---|---|---|---|
@@ -44,12 +44,12 @@ Compiles and meets timing on the four boards (MiST with Quartus 13.1, the others
 
 | | MiST | SiDi | SiDi128 | Poseidon |
 |---|---|---|---|---|
-| Logic elements | 8,440 (34 %) | 8,365 (37 %) | 9,674 (8 %) | 8,486 (6 %) |
+| Logic elements | 12,241 (50 %) | 12,137 (54 %) | 13,399 (11 %) | 12,245 (8 %) |
 | M9K memory blocks | 65 of 66 | 65 of 66 | 70 of 432 | 65 of 720 |
-| Worst setup / hold | 3.04 / 0.13 ns | 2.44 / 0.14 ns | 1.99 / 0.13 ns | 2.40 / 0.12 ns |
+| Worst setup / hold | 2.25 / 0.13 ns | 2.58 / 0.14 ns | 1.80 / 0.13 ns | 2.19 / 0.07 ns |
 
-In simulation the three models start, and the MZ-1500 loads its BASIC from the Quick Disk and
-runs it. Not tested on the boards yet: reports are welcome.
+In simulation the three models start, BASIC runs from the Quick Disk and the MZ-700 loads a
+program from a floppy disk. Not tested on the boards yet: reports are welcome.
 
 ## How to run
 
@@ -106,6 +106,13 @@ when it asks for the destination disk, writes the disk without the marked ones.
 `quickdisk/mkqd.py` makes disks from MZF files, with a menu if wanted, extracts them, and
 converts the QDF files of the emulators.
 
+### Floppy disks
+
+Two drives with their interface, the MZ-1E05, for the two models of the MZ-700. The interface is
+connected while there is a disk in any of the drives. Choose a DSK, D88 or D77 file with *Floppy
+Drive 1* and type `F` and Enter in the monitor: the disk starts. With the Quick Disk connected
+too, it starts by itself after a reset. Programs can write to the disks, but not format them.
+
 ## Keyboard
 
 The letters are capitals without Shift. The symbols are in the places of a US keyboard.
@@ -145,12 +152,14 @@ and have some symbols in other keys: use `BASIC1500.QD` in the MZ-1500.
 | Model | MZ-700, MZ-700 Japan or MZ-1500 (restarts the computer) |
 | Quick Disk | connects the interface and the drive (restarts the computer) |
 | Mount Quick Disk | the disk (`.QD`) |
+| Floppy Drive 1, 2 | the floppy disks (`.DSK`, `.D88`, `.D77`), only in the MZ-700 |
+| Floppy Speed | the original one, or 8 times faster |
 | Scanlines | darkens alternate lines of the picture |
 | PCG-700 | connects the programmable character generator (only in the MZ-700 models) |
 | Joystick | MZ-1X03, or Cursor Keys (with the button as Space) for the programs that do not use the joysticks |
 | Reset | restarts the computer and rewinds the tape |
 
-The LED lights while a file loads or the motor of the recorder runs. `MZ700.info` (in
+The LED lights while a file loads or the motor of the recorder or of the floppy drives runs. `MZ700.info` (in
 `releases/`) is the information file for the firmware.
 
 ## Changes from the Calypso core

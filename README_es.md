@@ -3,12 +3,12 @@
 [English version](README.md)
 
 El Sharp MZ-700 de 1982, europeo y japonés, y el MZ-1500 de 1984, con 64 KB de RAM, el
-casete, el Quick Disk, los joysticks MZ-1X03 y el generador de caracteres PCG-700, para las
+casete, el Quick Disk, dos disqueteras, los joysticks MZ-1X03 y el generador de caracteres PCG-700, para las
 placas de la familia MiST.
 
 Es el core para Calypso de Manuel Teira
 ([teiram/calypso-ports](https://github.com/teiram/calypso-ports/tree/master/sharpmz700),
-versión 0.3).
+versión 0.4).
 
 | | Poseidon | SiDi128 | MiST | SiDi |
 |---|---|---|---|---|
@@ -44,12 +44,12 @@ Compila y cumple tiempos en las cuatro placas (MiST con Quartus 13.1, las demás
 
 | | MiST | SiDi | SiDi128 | Poseidon |
 |---|---|---|---|---|
-| Elementos lógicos | 8.440 (34 %) | 8.365 (37 %) | 9.674 (8 %) | 8.486 (6 %) |
+| Elementos lógicos | 12.241 (50 %) | 12.137 (54 %) | 13.399 (11 %) | 12.245 (8 %) |
 | Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
-| Peor setup / hold | 3,04 / 0,13 ns | 2,44 / 0,14 ns | 1,99 / 0,13 ns | 2,40 / 0,12 ns |
+| Peor setup / hold | 2,25 / 0,13 ns | 2,58 / 0,14 ns | 1,80 / 0,13 ns | 2,19 / 0,07 ns |
 
-En simulación arrancan los tres modelos, y el MZ-1500 carga su BASIC del Quick Disk y lo
-ejecuta. Falta probarlo en las placas: se agradecen los informes.
+En simulación arrancan los tres modelos, el BASIC funciona desde el Quick Disk y el MZ-700 carga un
+programa de un disquete. Falta probarlo en las placas: se agradecen los informes.
 
 ## Uso
 
@@ -107,6 +107,14 @@ se quedan y, al pedir el disco de destino, otra vez F1 escribe el disco sin los 
 `quickdisk/mkqd.py` crea discos a partir de ficheros MZF, con menú si se quiere, extrae
 ficheros y convierte los QDF de los emuladores.
 
+### Disquetes
+
+Dos unidades con su interfaz, la MZ-1E05, para los dos modelos del MZ-700. La interfaz está conectada
+mientras haya un disco en alguna de las unidades. Se elige un fichero DSK, D88 o D77 con *Floppy
+Drive 1* y se escribe `F` y Enter en el monitor: el disco arranca. Si también está conectado el Quick
+Disk, arranca solo después de un reset. Los programas pueden escribir en los discos, pero no
+formatearlos.
+
 ## Teclado
 
 Las letras son mayúsculas sin Shift. Los símbolos están en el sitio de un teclado de EE. UU.
@@ -147,12 +155,14 @@ minúsculas y tienen algunos símbolos en otras teclas: en el MZ-1500 hay que us
 | Model | MZ-700, MZ-700 Japan o MZ-1500 (reinicia el ordenador) |
 | Quick Disk | conecta la interfaz y la unidad (reinicia el ordenador) |
 | Mount Quick Disk | el disco (`.QD`) |
+| Floppy Drive 1, 2 | los disquetes (`.DSK`, `.D88`, `.D77`), solo en el MZ-700 |
+| Floppy Speed | la original, u 8 veces más rápida |
 | Scanlines | oscurece las líneas alternas de la imagen |
 | PCG-700 | conecta el generador de caracteres programable (solo en los MZ-700) |
 | Joystick | MZ-1X03, o Cursor Keys (con el botón como Espacio) para los programas que no usan los joysticks |
 | Reset | reinicia el ordenador y rebobina la cinta |
 
-El LED se enciende mientras se carga un fichero o gira el motor del casete. `MZ700.info` (en
+El LED se enciende mientras se carga un fichero o gira el motor del casete o el de las disqueteras. `MZ700.info` (en
 `releases/`) es el fichero de información para el firmware.
 
 ## Cambios respecto al core de Calypso
