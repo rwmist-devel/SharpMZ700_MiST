@@ -37,8 +37,8 @@ module quickdisk #(
     input [63:0] img_size,
 
     output reg [31:0] sd_lba,
-    output reg [1:0] sd_rd,
-    output reg [1:0] sd_wr,
+    output reg [1:0] sd_rd = 0,
+    output reg [1:0] sd_wr = 0,
     input sd_ack,
     input [8:0] sd_buff_addr,
     input [7:0] sd_buff_dout,
@@ -152,8 +152,14 @@ reg [12:0] byte_cnt;
 wire ready;                             // the byte is in the buffer
 wire tick = byte_cnt == BYTE_CLKS - 1 && (ready | ~over_data);
 
+// Another disk while the program was writing: the rest of the data does not go to it
+reg changed = 0;
+
 always @(posedge clk) begin
-    if (~motor | ~mounted[drive]) begin
+    if (~write_gate) changed <= 0;
+    else if (mount[drive]) changed <= 1;
+
+    if (~motor | ~mounted[drive] | changed | mount[drive]) begin
         over_data <= 0;
         lead <= 0;
         pos <= 0;

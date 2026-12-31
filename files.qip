@@ -3,6 +3,7 @@
 # macros are in each .qsf.
 set_global_assignment -name QIP_FILE [file join $::quartus(qip_path) T80/T80.qip]
 set_global_assignment -name QIP_FILE [file join $::quartus(qip_path) mist-modules/mist.qip]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/user_io_sd.v]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/ppi.sv]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/pit.sv]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/sn76489.sv]

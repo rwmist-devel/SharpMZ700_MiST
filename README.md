@@ -44,9 +44,9 @@ Compiles and meets timing on the four boards (MiST with Quartus 13.1, the others
 
 | | MiST | SiDi | SiDi128 | Poseidon |
 |---|---|---|---|---|
-| Logic elements | 12,241 (50 %) | 12,137 (54 %) | 13,399 (11 %) | 12,245 (8 %) |
+| Logic elements | 12,316 (50 %) | 12,177 (55 %) | 13,493 (11 %) | 12,254 (8 %) |
 | M9K memory blocks | 65 of 66 | 65 of 66 | 70 of 432 | 65 of 720 |
-| Worst setup / hold | 2.25 / 0.13 ns | 2.58 / 0.14 ns | 1.80 / 0.13 ns | 2.19 / 0.07 ns |
+| Worst setup / hold | 2.62 / 0.12 ns | 2.21 / 0.14 ns | 1.93 / 0.11 ns | 2.46 / 0.08 ns |
 
 In simulation the three models start, BASIC runs from the Quick Disk and the MZ-700 loads a
 program from a floppy disk. Not tested on the boards yet: reports are welcome.
@@ -164,6 +164,8 @@ The LED lights while a file loads or the motor of the recorder or of the floppy 
 
 ## Changes from the Calypso core
 
+- Safe writes to the SD card (`rtl/user_io_sd.v`): no write goes to a drive without an image, and one that was waiting when
+  you change the disk is not done in the new one.
 - HDMI output on the SiDi128 (`rtl/hdmi_sidi128.sv`, see above).
 - Board top (`rtl/sharpmz700_mist_top.sv`) for the four boards, chosen with a macro in each
   `.qsf`: 27 or 50 MHz clock, 6 or 8 bit VGA, I2S or sigma-delta audio. The PLL gives

@@ -208,7 +208,7 @@ wire sd_buff_wr;
 wire [2:0] img_mounted;
 wire [63:0] img_size;
 
-user_io #(
+user_io_sd #(
     .STRLEN($size(CONF_STR)>>3),
     .SD_IMAGES(3),
     .FEATURES(32'h0 | (BIG_OSD << 13) | (HDMI << 14)))

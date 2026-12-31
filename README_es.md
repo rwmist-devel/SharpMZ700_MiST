@@ -44,9 +44,9 @@ Compila y cumple tiempos en las cuatro placas (MiST con Quartus 13.1, las demás
 
 | | MiST | SiDi | SiDi128 | Poseidon |
 |---|---|---|---|---|
-| Elementos lógicos | 12.241 (50 %) | 12.137 (54 %) | 13.399 (11 %) | 12.245 (8 %) |
+| Elementos lógicos | 12.316 (50 %) | 12.177 (55 %) | 13.493 (11 %) | 12.254 (8 %) |
 | Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
-| Peor setup / hold | 2,25 / 0,13 ns | 2,58 / 0,14 ns | 1,80 / 0,13 ns | 2,19 / 0,07 ns |
+| Peor setup / hold | 2,62 / 0,12 ns | 2,21 / 0,14 ns | 1,93 / 0,11 ns | 2,46 / 0,08 ns |
 
 En simulación arrancan los tres modelos, el BASIC funciona desde el Quick Disk y el MZ-700 carga un
 programa de un disquete. Falta probarlo en las placas: se agradecen los informes.
@@ -167,6 +167,8 @@ El LED se enciende mientras se carga un fichero o gira el motor del casete o el 
 
 ## Cambios respecto al core de Calypso
 
+- Escritura segura en la SD (`rtl/user_io_sd.v`): ninguna escritura va a una unidad sin imagen, y la que esté esperando al
+  cambiar de disco no se hace en el nuevo.
 - Salida HDMI en la SiDi128 (`rtl/hdmi_sidi128.sv`, ver arriba).
 - Top de placa (`rtl/sharpmz700_mist_top.sv`) para las cuatro placas, elegidas con una macro
   en cada `.qsf`: reloj de 27 o 50 MHz, VGA de 6 u 8 bits, audio I2S o sigma-delta. El PLL da

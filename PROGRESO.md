@@ -65,3 +65,18 @@ sharpmz700 v0.1; submódulos T80@f7f776b (teiram), mist-modules@d239442.
 | Elementos lógicos | 12.241 (50 %) | 12.137 (54 %) | 13.399 (11 %) | 12.245 (8 %) |
 | Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
 | Peor setup / hold | 2,25 / 0,13 ns | 2,58 / 0,14 ns | 1,80 / 0,13 ns | 2,19 / 0,07 ns |
+
+## 31/12/2026: escrituras en la SD
+- rtl/user_io_sd.v (el de SharpMZ800_MiST): fija la imagen y el bloque 3 relojes antes de dar la orden al ARM, convierte en
+  lectura una escritura a una unidad sin fichero (el firmware escribiría en la propia tarjeta si es la 0) y anula la que
+  esté esperando si cambia el disco.
+- floppy.sv (el de SharpMZ800_MiST): si se cambia el disco en mitad de una escritura, el resto no va al nuevo.
+- quickdisk.sv (el de SharpMZ800_MiST): lo mismo para el Quick Disk.
+- Simulado: sim/sd.sh, 3 semillas y 587 cambios de disco sin escrituras indebidas.
+- Compilación (31/12, Quartus 17.0.2; MiST con 13.1.4):
+
+| | MiST | SiDi | SiDi128 | Poseidon |
+|---|---|---|---|---|
+| Elementos lógicos | 12.316 (50 %) | 12.177 (55 %) | 13.493 (11 %) | 12.254 (8 %) |
+| Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
+| Peor setup / hold | 2,62 / 0,12 ns | 2,21 / 0,14 ns | 1,93 / 0,11 ns | 2,46 / 0,08 ns |

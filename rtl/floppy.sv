@@ -446,6 +446,7 @@ module floppy #(
 
             MOUNT: begin
                 new_disk[entry[0]] <= 1'b0;
+                track_ok <= 1'b0; // a command could be reading it when the disk changed
                 step <= 4'd0;
                 table_addr <= {1'b0, entry[0], 8'h00};
                 state <= MOUNT_CHECK;
@@ -945,6 +946,19 @@ module floppy #(
             {busy, start} <= 2'b11;
             {drq, intrq, protect, not_found, deleted, lost, crc_error} <= 7'd0;
             type_1 <= ~cmd[7];
+        end
+
+        // another disk in the drive in the middle of a command: it ends, and does not go on in the new one
+        if (|(img_mounted & ~old_mounted) & img_mounted[unit] & busy & ~type_1) begin
+            drq <= 1'b0;
+            if (state == SD | state == SD_END) begin
+                if (to_block | to_track)
+                    after <= FINISH;
+            end else if (state != IDLE & state != MOUNT & state != MOUNT_CHECK) begin
+                state <= FINISH;
+            end else begin
+                {busy, start} <= 2'b00;
+            end
         end
 
         // the computer does not take or give the bytes
