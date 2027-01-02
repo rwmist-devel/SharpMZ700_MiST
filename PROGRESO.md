@@ -80,3 +80,16 @@ sharpmz700 v0.1; submódulos T80@f7f776b (teiram), mist-modules@d239442.
 | Elementos lógicos | 12.316 (50 %) | 12.177 (55 %) | 13.493 (11 %) | 12.254 (8 %) |
 | Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
 | Peor setup / hold | 2,62 / 0,12 ns | 2,21 / 0,14 ns | 1,93 / 0,11 ns | 2,46 / 0,08 ns |
+
+## 2/1/2027: user_io_sd.v, montaje justo antes de la escritura
+- `rtl/user_io_sd.v` pasa a ser el mismo que el de los demás cores (QX10_MiST, 1/1/2027): anula también una escritura pedida
+  en los tres relojes que siguen al montaje de otro disco, antes de que el core pueda saberlo. Es un caso muy improbable.
+- `sim/sd.sh`, 3 semillas: 0 escrituras equivocadas.
+
+- Compilación (2/1/2027, Quartus 17.0.2; MiST con 13.1.4):
+
+| | MiST | SiDi | SiDi128 | Poseidon |
+|---|---|---|---|---|
+| Elementos lógicos | 12.319 (50 %) | 12.225 (55 %) | 13.508 (11 %) | 12.253 (8 %) |
+| Bloques de memoria M9K | 65 de 66 | 65 de 66 | 70 de 432 | 65 de 720 |
+| Peor setup / hold | 2,47 / 0,14 ns | 2,26 / 0,15 ns | 3,09 / 0,13 ns | 2,39 / 0,11 ns |

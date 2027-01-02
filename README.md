@@ -44,9 +44,9 @@ Compiles and meets timing on the four boards (MiST with Quartus 13.1, the others
 
 | | MiST | SiDi | SiDi128 | Poseidon |
 |---|---|---|---|---|
-| Logic elements | 12,316 (50 %) | 12,177 (55 %) | 13,493 (11 %) | 12,254 (8 %) |
+| Logic elements | 12,319 (50 %) | 12,225 (55 %) | 13,508 (11 %) | 12,253 (8 %) |
 | M9K memory blocks | 65 of 66 | 65 of 66 | 70 of 432 | 65 of 720 |
-| Worst setup / hold | 2.62 / 0.12 ns | 2.21 / 0.14 ns | 1.93 / 0.11 ns | 2.46 / 0.08 ns |
+| Worst setup / hold | 2.47 / 0.14 ns | 2.26 / 0.15 ns | 3.09 / 0.13 ns | 2.39 / 0.11 ns |
 
 In simulation the three models start, BASIC runs from the Quick Disk and the MZ-700 loads a
 program from a floppy disk. Not tested on the boards yet: reports are welcome.
